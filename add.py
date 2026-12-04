@@ -3,8 +3,7 @@ import pandas as pd
 def summarize(data):
     total=data.groupby(['Race', 'Ward', 'SubDivision'])['Votes'].sum()
     winner=data.sort_values(by="Votes",ascending=False).groupby(['Race','Ward','SubDivision'])['Candidate'].first()
-    print(winner.head())
-    results=pd.DataFrame({"Total": total,"Winner":winner})
+    results=pd.DataFrame({"Total": total,"Winner":winner}).reset_index()
     return results
 
 
