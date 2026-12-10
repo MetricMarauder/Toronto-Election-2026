@@ -3,7 +3,16 @@ import pandas as pd
 def summarize(data):
     total=data.groupby(['Race', 'Ward', 'SubDivision'])['Votes'].sum()
     winner=data.sort_values(by="Votes",ascending=False).groupby(['Race','Ward','SubDivision'])['Candidate'].first()
-    results=pd.DataFrame({"Total": total,"Winner":winner}).reset_index()
+
+    data["Top"]=data.groupby(['Race','Ward','SubDivision'])["Votes"].transform("max")
+    leaders=data[data["Votes"]==data['Top']]
+    count=leaders.groupby(['Race','Ward','SubDivision']).size()
+
+
+    results=pd.DataFrame({"Total": total,"Winner":winner, "Count":count}).reset_index()
+    results.loc[results["Count"]>1,"Winner"]="Tie"
+    results.loc[results["Total"]==0,"Winner"]=None
+
     return results
 
 
@@ -11,6 +20,7 @@ def main():
     data = pd.read_csv('data/all_offices_consolidation.csv')
     results=summarize(data)
     print(results)
+
 
 
 if __name__ == "__main__":
