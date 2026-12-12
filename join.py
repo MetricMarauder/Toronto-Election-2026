@@ -30,6 +30,9 @@ def main():
     for race in data["Race"].unique():
         joined=join(shape,data,race)
         joined=joined.dropna(subset=["Total"])
+        if joined["Winner"].isna().all():
+            print("skipped (acclaimed, no votes):", race)
+            continue
         mappedfile=race.replace(", ", "_")
         print(mappedfile)
         m=joined.explore(column="Winner",tooltip=["AREA_LONG_CODE","Winner","Total"])
