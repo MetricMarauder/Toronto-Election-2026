@@ -11,21 +11,32 @@ def get_shape():
     return shape
     
 def join(shape,data,race):
-    data[data["Race"].str()==race]
-    
+    x=data[data["Race"]==race]
+    x["Ward"]=x["Ward"].astype(str).str.zfill(2)
+    x["SubDivision"]=x["SubDivision"].astype(str).str.zfill(3)
+    x["AREA_LONG_CODE"]=x["Ward"]+x["SubDivision"]
+    merged=shape.merge(x,on="AREA_LONG_CODE",how="left")
+    return merged
     
 
 
 def main():
+    os.makedirs("maps",exist_ok=True)   
+    
     data = pd.read_csv("data/results.csv")
     shape=get_shape()
     m=None
    
     for race in data["Race"].unique():
         joined=join(shape,data,race)
+        joined=joined.dropna(subset=["Total"])
         mappedfile=race.replace(", ", "_")
-        
+        print(mappedfile)
+        m=joined.explore(column="Winner",tooltip=["AREA_LONG_CODE","Winner","Total"])
+        path=os.path.join("maps",mappedfile+".html")
+        m.save(path)
 
+     
 
 
 if __name__ == "__main__":

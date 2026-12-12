@@ -20,6 +20,7 @@ def main():
     data = pd.read_csv('data/all_offices_consolidation.csv')
     results=summarize(data)
     print(results)
+    results.to_csv("data/results.csv",index=False)
 
 
 
