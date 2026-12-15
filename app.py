@@ -13,7 +13,22 @@ def app(data,shape,races):
         st.info(f"{race} skipped (acclaimed, no votes):")
         st.stop()
     m=joined.explore(column='Winner',tooltip=["Label","Winner","Total"],tiles="CartoDB positron")
-    st_folium(m,use_container_width=True,returned_objects=[],height=700)
+    out=st_folium(m,use_container_width=True,returned_objects=['last_active_drawing'],height=700)
+    candidates=pd.read_csv('data/all_offices_consolidation.csv')
+    if out and out['last_active_drawing']:
+        props=out['last_active_drawing']["properties"]
+        ward=int(props["Ward"])
+        sub=int(props['SubDivision'])
+
+        box=candidates[candidates["Race"]==race]
+        box = box[box["Ward"] == ward]
+        box = box[box["SubDivision"] == sub]
+        box=box.sort_values("Votes",ascending=False)
+
+        st.subheader(props["Label"])
+        st.dataframe(box[["Candidate","Votes"]],hide_index=True)
+        st.bar_chart(box,x='Candidate',y="Votes")
+                               
 
 
 
