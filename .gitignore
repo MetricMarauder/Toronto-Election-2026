@@ -1,0 +1,12 @@
+# Files your code makes. It can rebuild them, so keep them off GitHub
+data/*.csv
+data/*.gpkg
+maps/
+
+# Python's own leftovers
+__pycache__/
+.venv/
+.ipynb_checkpoints/
+
+# Mac system file
+.DS_Store
