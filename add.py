@@ -1,12 +1,12 @@
 import pandas as pd
 
 def summarize(data):
-    total=data.groupby(['Race', 'Ward', 'SubDivision'])['Votes'].sum()
-    winner=data.sort_values(by="Votes",ascending=False).groupby(['Race','Ward','SubDivision'])['Candidate'].first()
+    total=data.groupby(['Race', 'Ward', 'SubDivision','WardName'])['Votes'].sum()
+    winner=data.sort_values(by="Votes",ascending=False).groupby(['Race','Ward','SubDivision','WardName'])['Candidate'].first()
 
-    data["Top"]=data.groupby(['Race','Ward','SubDivision'])["Votes"].transform("max")
+    data["Top"]=data.groupby(['Race','Ward','SubDivision','WardName'])["Votes"].transform("max")
     leaders=data[data["Votes"]==data['Top']]
-    count=leaders.groupby(['Race','Ward','SubDivision']).size()
+    count=leaders.groupby(['Race','Ward','SubDivision','WardName']).size()
 
 
     results=pd.DataFrame({"Total": total,"Winner":winner, "Count":count}).reset_index()

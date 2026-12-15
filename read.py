@@ -1,8 +1,17 @@
 import pandas as pd
 
+def ward_names(file):
+    x=pd.read_excel(file,sheet_name=None, header=None, nrows=1)
+    wards={}
+    for name,ward in x.items():
+            
+        title=ward.iat[0,0].split(" ",3)[-1]
+        wards[int(name.split()[-1])]=title
+    return wards
 
 def load_file(file):
     tabs = pd.read_excel(file, header=1, sheet_name=None)
+    names=ward_names(file)
     pieces = []
 
     for name, tab in tabs.items():
@@ -24,6 +33,7 @@ def load_file(file):
     everything = pd.concat(pieces, ignore_index=True)
     everything["SubDivision"] = everything["SubDivision"].astype(int)
     everything["Votes"] = everything["Votes"].astype(int)
+    everything["WardName"]=everything["Ward"].map(names)
     assert everything["Votes"].sum() == 2_709_526, "total doesn't match the city's"
     return everything
 
