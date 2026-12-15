@@ -1,20 +1,20 @@
 from join import get_shape, join
 import streamlit as st
 import pandas as pd
-from streamlit_folium import st_folium 
+from streamlit_folium import st_folium
 
-def app(data,shape,races):
+def app(data,shape,candidates,races):
     st.title("Toronto Election Map")
     race=st.selectbox("Race",races)
     joined=join(shape,data,race)
     joined=joined.dropna(subset=["Total"])
-    
+
     if joined["Winner"].isna().all():
-        st.info(f"{race} skipped (acclaimed, no votes):")
+        st.info(f"{race}: acclaimed, no votes")
         st.stop()
-    m=joined.explore(column='Winner',tooltip=["Label","Winner","Total"],tiles="CartoDB positron")
+    few_winners = joined["Winner"].nunique() <= 10      # Councillor has 69: a legend that long covers the map
+    m=joined.explore(column='Winner',tooltip=["Label","Winner","Total"],tiles="CartoDB positron",legend=few_winners)
     out=st_folium(m,use_container_width=True,returned_objects=['last_active_drawing'],height=700)
-    candidates=pd.read_csv('data/all_offices_consolidation.csv')
     if out and out['last_active_drawing']:
         props=out['last_active_drawing']["properties"]
         ward=int(props["Ward"])
@@ -27,17 +27,22 @@ def app(data,shape,races):
 
         st.subheader(props["Label"])
         st.dataframe(box[["Candidate","Votes"]],hide_index=True)
-        st.bar_chart(box,x='Candidate',y="Votes")
-                               
+        st.bar_chart(box,x='Candidate',y="Votes",sort="-Votes",horizontal=True)
 
 
+@st.cache_data
+def load():
+    # Streamlit reruns this whole file on every click. @st.cache_data loads the files once and reuses them.
+    data = pd.read_csv("data/results.csv")
+    candidates = pd.read_csv("data/all_offices_consolidation.csv")
+    shape=get_shape()
+    return data, shape, candidates
 
 
 def main():
-    data = pd.read_csv("data/results.csv")
-    shape=get_shape()
+    data, shape, candidates = load()
     list_of_races=data["Race"].unique()
-    app(data,shape,list_of_races)
+    app(data,shape,candidates,list_of_races)
 
 if __name__ == "__main__":
     main()
