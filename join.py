@@ -12,10 +12,10 @@ def get_shape():
     
 def join(shape,data,race):
     x=data[data["Race"]==race]
+    x["Label"]=x["WardName"] + ", Subdivision " + x["SubDivision"].astype(str)
     x["Ward"]=x["Ward"].astype(str).str.zfill(2)
     x["SubDivision"]=x["SubDivision"].astype(str).str.zfill(3)
     x["AREA_LONG_CODE"]=x["Ward"]+x["SubDivision"]
-    x["Label"]=x["WardName"] + ", Subdivision " + x["SubDivision"].astype(str)
     merged=shape.merge(x,on="AREA_LONG_CODE",how="left")
     return merged
     
