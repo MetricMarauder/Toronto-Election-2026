@@ -10,10 +10,10 @@ def app(data,shape,races):
     joined=joined.dropna(subset=["Total"])
     
     if joined["Winner"].isna().all():
-        st.info(f"{race}skipped (acclaimed, no votes):")
+        st.info(f"{race} skipped (acclaimed, no votes):")
         st.stop()
     m=joined.explore(column='Winner',tooltip=["Label","Winner","Total"],tiles="CartoDB positron")
-    st_folium(m,use_container_width=True,returned_objects=[],height=700,z=11)
+    st_folium(m,use_container_width=True,returned_objects=[],height=700)
 
 
 
