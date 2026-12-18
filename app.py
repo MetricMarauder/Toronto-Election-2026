@@ -6,6 +6,7 @@ from streamlit_folium import st_folium
 def app(data,shape,candidates,races):
     st.title("Toronto Election Map")
     race=st.selectbox("Race",races)
+    view=st.radio('Color by',["Winner","Closeness"],horizontal=True)
     joined=join(shape,data,race)
     joined=joined.dropna(subset=["Total"])
 
@@ -13,7 +14,10 @@ def app(data,shape,candidates,races):
         st.info(f"{race}: acclaimed, no votes")
         st.stop()
     few_winners = joined["Winner"].nunique() <= 10      # Councillor has 69: a legend that long covers the map
-    m=joined.explore(column='Winner',tooltip=["Label","Winner","Total"],tiles="CartoDB positron",legend=few_winners)
+    if view=='Winner':
+        m=joined.explore(column='Winner',tooltip=["Label","Winner","Total","Margin"],tiles="CartoDB positron",legend=few_winners)
+    else:
+        m=joined.explore(column='Margin',tooltip=["Label","Winner","Total","Margin"],tiles="CartoDB positron",cmap="Reds_r",vmin=0,vmax=50,legend=True)
     out=st_folium(m,use_container_width=True,returned_objects=['last_active_drawing'],height=700)
     if out and out['last_active_drawing']:
         props=out['last_active_drawing']["properties"]
